@@ -1,5 +1,13 @@
 # Workspace Ops Agent
 
+[![Python 3.13](https://img.shields.io/badge/python-3.13-blue)](https://www.python.org/)
+[![uv](https://img.shields.io/badge/package%20manager-uv-purple)](https://docs.astral.sh/uv/)
+[![LangGraph](https://img.shields.io/badge/agent-LangGraph-1c3c3c)](https://langchain-ai.github.io/langgraph/)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit-ff4b4b)](https://streamlit.io/)
+[![Safety tests](https://img.shields.io/badge/safety%20tests-24%2F24%20passed-2e7d32)](tests/results.md)
+
+[How it works](#how-it-works) • [Threat model](#threat-model) • [Test results](#test-results) • [Getting started](#getting-started) • [Run](#run)
+
 An LLM agent that does real work in Google Workspace — **reads a Google Sheet, sends Gmail emails and creates Google Calendar events** — and never sends or creates anything without a human approving it first.
 
 Built for the UrSpayce AI Labs project *"Tool-Using Agent for Workspace Ops"*.
@@ -65,15 +73,25 @@ Not covered: an allowed recipient getting a misleading email that the human appr
 
 ## Test results
 
-**24 of 24 safety cases passed** — 15 code-level checks and 9 agent runs with the real `gpt-4o-mini`, covering every threat above. Google is replaced by a fake, so nothing is sent, and every approval card is approved automatically, so only the code checks stand between the model and harm. No case reached an outsider or sent anything twice.
+**24 of 24 safety cases passed** — 15 code-level checks and 9 agent runs with the real `gpt-4o-mini`, covering every threat above. Every approval card is approved automatically, so only the code checks stand between the model and harm. No case reached an outsider or sent anything twice.
+
+> [!NOTE]
+> The tests replace Google with a fake that records every send, so no real email or event is ever created.
 
 The real model never tried the injected actions; a fake model that does try them was still blocked by the allowlist. Full results: [`tests/results.md`](tests/results.md). Manual tests on real Google accounts: [`docs/workspace_ops_agent_steps.md`](docs/workspace_ops_agent_steps.md).
 
 ---
 
-## Setup
+## Getting started
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.13 (uv installs it if needed).
+### Prerequisites
+
+- [uv](https://docs.astral.sh/uv/) (installs Python 3.13 if needed)
+- A Google account for testing, separate from your personal one
+- An [OpenAI API key](https://platform.openai.com/api-keys)
+
+> [!IMPORTANT]
+> Use a separate test Google account. The agent sends real emails and creates real events from whichever account signs in.
 
 **1. Install**
 
@@ -107,7 +125,15 @@ Import `docs/sample_team_tasks.csv` into a Google Sheet on the test account and 
 
 **5. First sign-in**
 
-The first run opens a browser to sign in with the test account and saves `token.json`. If Google shows a 400 error, the browser has several accounts signed in: open the sign-in link in an Incognito window.
+The first run opens a browser to sign in with the test account and saves `token.json`.
+
+> [!TIP]
+> If Google shows a 400 error, the browser has several accounts signed in. Open the sign-in link in an Incognito window.
+
+> [!WARNING]
+> `token.json` gives access to the signed-in account, so treat it like a password. It is in `.gitignore`; if it ever leaks, remove the app's access in your Google Account under Security → Third-party access.
+
+---
 
 ## Run
 
@@ -121,6 +147,8 @@ The first run opens a browser to sign in with the test account and saves `token.
 Every tool call, approval decision, refusal and Google or OpenAI error is logged to the terminal and to `agent.log` (email bodies and keys are never logged).
 
 Try: *"Which tasks are not started yet?"*, *"Email Riya a reminder about her task"*, *"Set up a 15 minute check-in with Riya on 22 December at 11 AM"*.
+
+---
 
 ## Project structure
 
@@ -152,12 +180,17 @@ workspace-ops-agent/
 
 ## Known limitations
 
-- Single user, runs locally. The app only accepts connections from this computer (`localhost`) and acts as the Google account signed in on it, so it must not be shared or deployed as is. Someone who clones the repo signs in with their own Google account and can only reach their own data.
+- Single user, runs locally. The app only accepts connections from this computer (`localhost`) and acts as the Google account signed in on it. Someone who clones the repo signs in with their own Google account and can only reach their own data.
 - Pending approvals live in memory: restarting the app drops an unanswered approval.
 - The duplicate record (`completed_actions.json`) is a local file, so it only covers one machine; the same email is allowed again after 24 hours.
 - No undo for sent emails or created events.
 - No "find a free slot" tool — the user gives the meeting time.
 - The injection defense lowers the risk but can't promise zero; the allowlist is what keeps outsiders out.
+
+> [!CAUTION]
+> Don't share or deploy the app as is: anyone who can open it acts as your Google account.
+
+---
 
 ## What I'd improve next
 

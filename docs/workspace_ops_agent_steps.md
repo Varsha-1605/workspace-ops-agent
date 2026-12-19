@@ -326,7 +326,7 @@
 
 **Tested:**
 - The test summary matches `tests/results.md` (24 of 24: 15 code, 9 agent).
-- Still to check: the user reviews the README (especially "AI tools used") and confirms it reads correctly on GitHub.
+- Pushed to the public repo github.com/Varsha-1605/workspace-ops-agent (22 files; `.env`, `credentials.json`, `token.json`, `completed_actions.json`, `agent.log` and `.venv/` not included).
 
 **Summary:**
 - **Wanted:** A README that shows the safety design clearly to the UrSpayce reviewers.
