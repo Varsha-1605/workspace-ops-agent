@@ -1,0 +1,8 @@
+.env
+credentials.json
+token.json
+.venv/
+__pycache__/
+completed_actions.json
+*.tmp
+agent.log*
