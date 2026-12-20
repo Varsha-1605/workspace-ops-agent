@@ -199,3 +199,10 @@ workspace-ops-agent/
 - Save graph state to a database (for example SQLite) so pending approvals survive a restart.
 - Add a login and per-user Google sign-in, and move the duplicate record to a shared store, so more than one person can use it safely.
 - Run the injection set many times and on more models to get a pass rate instead of one run.
+
+---
+
+## AI tools used
+
+- **Claude (Anthropic)** wrote the code, the 24 safety test cases, this README and the build steps file, working one step at a time from a written plan.
+- I set the scope and requirements (3 actions, approval before every write, error handling, duplicate handling), chose the tooling and file layout, set up Google Cloud and the test account, ran every real test on live Google accounts, and reviewed each step before moving on.
